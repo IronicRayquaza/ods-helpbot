@@ -1,0 +1,8 @@
+# Secrets: the env file holds the Discord token. Keep it outside the repo.
+.env
+*.env
+newdisc.txt
+# Runtime files
+unanswered.log
+answers.backup*.json
+node_modules/

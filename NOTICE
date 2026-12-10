@@ -1,0 +1,12 @@
+ODS Help Bot
+Copyright 2026 IronicRayquaza
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The answers in answers.json are short summaries of documentation from the
+Osmantic/ODS repository (https://github.com/Osmantic/ODS), licensed under the
+Apache License, Version 2.0. Each topic links to the documentation section it
+was written from.
+
+assets/bot-avatar.png and assets/bot-avatar.svg are original artwork made for
+this bot. They are not the ODS logo.
