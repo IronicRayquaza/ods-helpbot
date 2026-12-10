@@ -37,6 +37,22 @@ node bot.js C:\path\to\your.env
 
 It prints `connected as …, watching N channel(s), M topics` and then one line per decision (`message … is port-in-use (model)`, `… is none (model-unsure)`, `replied to …`). Run only one copy per token, or every question gets two replies.
 
+## Deploy on a Linux server (runs 24/7)
+
+[`deploy/setup.sh`](deploy/setup.sh) turns a fresh Ubuntu 22.04 or 24.04 server (ARM64 or x86-64) into a running bot. It installs Node.js 22, llama.cpp's `llama-server` and the same Qwen3.5-4B GGUF that ODS uses (all pinned and checksum-verified), clones this repo, and runs two systemd services that start at boot and restart on failure: `ods-helpbot-llama` (the model, on `127.0.0.1` only) and `ods-helpbot`. The server needs about 4 GB of free RAM and 6 GB of disk, and no open inbound ports.
+
+On the server:
+
+```
+curl -fsSL -o setup.sh https://raw.githubusercontent.com/IronicRayquaza/ods-helpbot/main/deploy/setup.sh
+sudo bash setup.sh
+sudo nano /etc/ods-helpbot.env        # token, channel ids, role ids
+sudo systemctl restart ods-helpbot
+journalctl -u ods-helpbot -f          # the bot's log
+```
+
+The settings file is created from `.env.example` on the first run and is readable only by root and the bot. To update the bot later, run `sudo bash setup.sh` again: it pulls the latest commit, runs the tests and restarts. Change `answers.json` in the repo, not on the server. Stop any other copy of the bot first, or questions get two replies.
+
 ## Tests
 
 ```
@@ -62,6 +78,7 @@ node --test
 | `packets.js` | Discord gateway packets: identify, heartbeat, events, close codes |
 | `gateway.js` | Keeps the gateway connection open, reconnects when needed |
 | `answers.json` | Every word the bot can say |
+| `deploy/setup.sh` | Sets up a Linux server: Node, llama-server, the model, two systemd services |
 | `*.test.js` | Tests (`node --test`) |
 
 ## How it was made
@@ -69,7 +86,7 @@ node --test
 - The bot code was written by Qwen3.5-4B (Q4_K_M) inside ODS Portal, running locally on an RTX 3050 4 GB laptop.
 - The prompts, with what Portal did after each one, including failed attempts and fixes, are in [PROMPTS.md](PROMPTS.md).
 - Each module has a test the model wrote and ran itself in the Portal sandbox, except the two below.
-- Added outside Portal rather than written by the model: the content of `gateway.test.js` (Prompt 15) and `heartbeat.test.js` (Prompt 22), which Qwen copied in; the text of `answers.json`, written from the ODS docs; the avatar; and the repo files (this README, `NOTICE`, `.gitignore`, `.env.example`).
+- Added outside Portal rather than written by the model: the content of `gateway.test.js` (Prompt 15) and `heartbeat.test.js` (Prompt 22), which Qwen copied in; the text of `answers.json`, written from the ODS docs; the avatar; and the repo files (this README, `NOTICE`, `.gitignore`, `.gitattributes`, `.env.example`, `deploy/setup.sh`).
 
 ## Credits and license
 
